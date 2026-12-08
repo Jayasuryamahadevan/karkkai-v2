@@ -19,6 +19,7 @@ import { renderHome } from "./views/home.js";
 import { renderTranslate } from "./views/translate.js";
 import { renderVoice } from "./views/voice.js";
 import { renderSpellcheck } from "./views/spellcheck.js";
+import { renderSentenceCheck } from "./views/sentencecheck.js";
 import { renderWords } from "./views/words.js";
 import { renderPdf } from "./views/pdf.js";
 
@@ -27,6 +28,7 @@ const VIEWS = {
   translate: { title: "Translate", render: renderTranslate },
   voice: { title: "Voice", render: renderVoice },
   spellcheck: { title: "Spell check", render: renderSpellcheck },
+  sentencecheck: { title: "Sentence check", render: renderSentenceCheck },
   words: { title: "Word finder", render: renderWords },
   pdf: { title: "PDF studio", render: renderPdf },
 };
@@ -38,6 +40,7 @@ const NAV = [
   { id: "voice", label: "Voice", ta: "குரல்", icon: "mic" },
   { section: "Tamil tools" },
   { id: "spellcheck", label: "Spell check", ta: "எழுத்து", icon: "spell" },
+  { id: "sentencecheck", label: "Sentence check", ta: "வாக்கியம்", icon: "spell" },
   { id: "words", label: "Word finder", ta: "சொல்", icon: "book" },
   { id: "pdf", label: "PDF studio", ta: "ஆவணம்", icon: "file" },
 ];
@@ -155,7 +158,7 @@ function paintConnection(state = null) {
     if (netLabel) netLabel.textContent = "Offline";
   } else {
     const lexicon = appState.health?.lexicon;
-    if (title) title.textContent = "Chillian is ready";
+    if (title) title.textContent = "Karkkai is ready";
     if (text) {
       text.textContent = lexicon?.ready
         ? `${lexicon.words.toLocaleString()} Tamil words · local server`
@@ -265,7 +268,7 @@ function route(force = false) {
   currentController = new AbortController();
 
   const view = VIEWS[parsed.id] || VIEWS.home;
-  document.title = `${view.title} · Chillian`;
+  document.title = `${view.title} · Karkkai`;
   const titleEl = document.getElementById("pageTitle");
   if (titleEl) titleEl.textContent = view.title;
   paintNav(parsed.id);
@@ -283,7 +286,7 @@ function route(force = false) {
       <div class="empty-glyph">ழ</div>
       <h3>This view could not open</h3>
       <p>${escapeHtml(errorMessage(error))}</p>
-      <button class="btn btn-primary" onclick="location.reload()">Reload Chillian</button>
+      <button class="btn btn-primary" onclick="location.reload()">Reload Karkkai</button>
     </div></div>`;
   }
   window.scrollTo({ top: 0, behavior: "instant" });
@@ -324,21 +327,21 @@ function settingsMarkup() {
   return `
     <section class="settings-section">
       <h3>Online engines</h3>
-      <p>Translation and voice use online services. Choose a preference; Chillian quietly falls back if an engine is unavailable.</p>
+      <p>Translation and voice use online services. Choose a preference; Karkkai quietly falls back if an engine is unavailable.</p>
       <div class="settings-card">
         <div class="settings-row">
-          <div class="row-copy"><strong>Translation</strong><span>Google Translate is the default. MyMemory is the fallback.</span></div>
+          <div class="row-copy"><strong>Translation</strong><span>Online translation is the default. MyMemory is the fallback.</span></div>
           <select class="select" data-pref="translateEngine" aria-label="Translation engine">
             <option value="auto" ${prefs.translateEngine === "auto" ? "selected" : ""}>Auto</option>
-            <option value="google" ${prefs.translateEngine === "google" ? "selected" : ""}>Google</option>
+            <option value="google" ${prefs.translateEngine === "google" ? "selected" : ""}>Online</option>
             <option value="mymemory" ${prefs.translateEngine === "mymemory" ? "selected" : ""}>MyMemory</option>
           </select>
         </div>
         <div class="settings-row">
-          <div class="row-copy"><strong>Voice</strong><span>Google gTTS works without a key. Sarvam adds a more natural Tamil voice.</span></div>
+          <div class="row-copy"><strong>Voice</strong><span>Online voice works without a key. Sarvam adds a more natural Tamil voice.</span></div>
           <select class="select" data-pref="ttsEngine" aria-label="Speech engine">
             <option value="auto" ${prefs.ttsEngine === "auto" ? "selected" : ""}>Auto</option>
-            <option value="google" ${prefs.ttsEngine === "google" ? "selected" : ""}>Google</option>
+            <option value="google" ${prefs.ttsEngine === "google" ? "selected" : ""}>Online</option>
             <option value="sarvam" ${prefs.ttsEngine === "sarvam" ? "selected" : ""} ${sarvamTts ? "" : "disabled"}>Sarvam${sarvamTts ? "" : " · key needed"}</option>
           </select>
         </div>
@@ -361,9 +364,9 @@ function settingsMarkup() {
       <p>${health ? `Checked ${new Date(appState.healthAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · local server ${health.version || ""}` : "The local server has not answered yet."}</p>
       <div class="settings-card">
         <div class="status-list">
-          ${statusItem("Google Translate", Boolean(online?.translation?.google), "Online")}
+          ${statusItem("Online Translate", Boolean(online?.translation?.google), "Online")}
           ${statusItem("MyMemory fallback", Boolean(online?.translation?.mymemory), "Online")}
-          ${statusItem("Google speech voice", Boolean(online?.tts?.google), "Online")}
+          ${statusItem("Online speech voice", Boolean(online?.tts?.google), "Online")}
           ${statusItem("Uploaded-audio STT", serverStt.length > 0, "Key needed")}
           ${statusItem("Browser live speech", Boolean(health?.stt?.browser), "Chrome / Edge")}
           ${statusItem("Tamil dictionary", Boolean(lexicon?.ready), "Loading")}
@@ -405,7 +408,7 @@ function settingsMarkup() {
       <div class="settings-about">
         <div class="about-brand">
           <span class="brand-mark" aria-hidden="true">ழ</span>
-          <div><strong>Chillian</strong><br><span>Tamil workspace</span></div>
+          <div><strong>Karkkai</strong><br><span>Tamil workspace</span></div>
         </div>
         <p>Seven Tamil tools in one local app. Translation and speech use online engines; spell check, the 64k word index and PDF work run on your machine.</p>
         <p>Version ${escapeHtml(health?.version || "0.1.0")} · Tamil fonts bundled · Built with care.</p>

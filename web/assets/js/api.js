@@ -64,7 +64,7 @@ export async function request(path, options = {}) {
       if (signal?.aborted) throw new ApiError("Cancelled", 0, "Cancelled");
       throw new ApiError("The server took too long to answer. Please try again.", 0, "Timeout");
     }
-    throw new ApiError("Could not reach the local Chillian server.", 0, String(error?.message || error));
+    throw new ApiError("Could not reach the local Karkkai server.", 0, String(error?.message || error));
   } finally {
     timer.clear();
   }

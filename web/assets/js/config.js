@@ -1,4 +1,4 @@
-const runtime = window.CHILLIAN_CONFIG || {};
+const runtime = window.KARKKAI_CONFIG || {};
 const params = new URLSearchParams(window.location.search);
 
 function stored(key) {
@@ -6,11 +6,11 @@ function stored(key) {
 }
 
 const apiBase = String(
-  params.get("api") || stored("chillian.apiBase") || runtime.apiBase || ""
+  params.get("api") || stored("karkkai.apiBase") || runtime.apiBase || ""
 ).replace(/\/+$/, "");
 
 const staticMode = String(
-  params.get("static") || stored("chillian.staticMode") || runtime.staticMode || "auto"
+  params.get("static") || stored("karkkai.staticMode") || runtime.staticMode || "auto"
 ).toLowerCase();
 
 export const CONFIG = {
@@ -34,14 +34,14 @@ export function apiUrl(path) {
 export function setApiBase(value) {
   const next = String(value || "").trim().replace(/\/+$/, "");
   try {
-    if (next) localStorage.setItem("chillian.apiBase", next);
-    else localStorage.removeItem("chillian.apiBase");
+    if (next) localStorage.setItem("karkkai.apiBase", next);
+    else localStorage.removeItem("karkkai.apiBase");
   } catch { /* storage may be blocked */ }
 }
 
 export function setStaticMode(value) {
   const next = ["auto", "always", "never"].includes(value) ? value : "auto";
-  try { localStorage.setItem("chillian.staticMode", next); } catch { /* ignore */ }
+  try { localStorage.setItem("karkkai.staticMode", next); } catch { /* ignore */ }
   return next;
 }
 

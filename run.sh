@@ -12,7 +12,7 @@ fi
 HOST="${HOST:-127.0.0.1}"
 PORT="${PORT:-8787}"
 echo ""
-echo "  Chillian is running at http://${HOST}:${PORT}"
+echo "  Karkkai is running at http://${HOST}:${PORT}"
 echo "  Press Ctrl+C to stop."
 echo ""
 

@@ -40,7 +40,7 @@ export function renderTranslate(ctx) {
       <div class="view-head-copy">
         <span class="eyebrow">Translate</span>
         <h1>Move between <em>English</em> and Tamil.</h1>
-        <p>Write naturally. Chillian uses Google Translate first, then falls back to MyMemory if it needs to. Tamil text is set in a proper Tamil serif.</p>
+        <p>Write naturally. Karkkai uses online translation first, then falls back to MyMemory if it needs to. Tamil text is set in a proper Tamil serif.</p>
       </div>
       <div class="view-head-actions">
         <button class="btn btn-secondary btn-sm" type="button" id="clearTranslate">${icon("trash", 14)} Clear</button>
@@ -60,7 +60,7 @@ export function renderTranslate(ctx) {
       </div>
     </section>
     <div class="lang-meta-row">
-      <span id="languageHint">${source === "auto" ? "Chillian will detect the source language." : `Translating from ${escapeHtml(languageLabel(source, languages))}.`}</span>
+      <span id="languageHint">${source === "auto" ? "Karkkai will detect the source language." : `Translating from ${escapeHtml(languageLabel(source, languages))}.`}</span>
       <span>${icon("lock", 12)} Text is processed in memory and never stored on the server.</span>
     </div>
 
@@ -142,7 +142,7 @@ export function renderTranslate(ctx) {
     const hint = ctx.root.querySelector("#languageHint");
     if (hint) {
       hint.textContent = source === "auto"
-        ? "Chillian will detect the source language."
+        ? "Karkkai will detect the source language."
         : `Translating from ${languageLabel(source, langs)}.`;
     }
     ctx.root.querySelector("#sourceBadge").textContent = languageLabel(source, langs).toUpperCase();

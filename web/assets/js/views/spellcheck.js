@@ -24,7 +24,7 @@ function issueIcon(issue) {
 }
 
 function markedPreview(text, issues, selectedId) {
-  if (!text) return `<div class="marked-empty">Your text will appear here with the words Chillian wants to check.</div>`;
+  if (!text) return `<div class="marked-empty">Your text will appear here with the words Karkkai wants to check.</div>`;
   const points = [];
   for (const issue of issues) {
     if (issue.start === issue.end) continue;
@@ -108,7 +108,7 @@ export function renderSpellcheck(ctx) {
         <div class="panel-bar-left"><h3>Marked text</h3><span class="badge gold">Preview</span></div>
         <button class="btn btn-ghost btn-sm" type="button" id="copyCorrected" disabled>${icon("copy", 13)} Copy text</button>
       </div>
-      <div class="marked-text" id="markedText"><div class="marked-empty">Your text will appear here with the words Chillian wants to check.</div></div>
+      <div class="marked-text" id="markedText"><div class="marked-empty">Your text will appear here with the words Karkkai wants to check.</div></div>
     </section>
 
     <div class="note spell-note">

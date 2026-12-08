@@ -1,0 +1,58 @@
+{
+  "foobarbaz": {
+    "ta": "foobarbaz",
+    "en": [
+      "foobarbaz"
+    ],
+    "category": "online",
+    "synonyms": [],
+    "frequency": {
+      "zipf": 0.0,
+      "rank": null,
+      "common": false
+    },
+    "source": "online (Wiktionary + translate)"
+  },
+  "startup": {
+    "ta": "தொடக்க",
+    "en": [
+      "startup"
+    ],
+    "category": "online",
+    "synonyms": [],
+    "frequency": {
+      "zipf": 0.0,
+      "rank": null,
+      "common": false
+    },
+    "source": "online (Wiktionary + translate)"
+  },
+  "நரம்பு வலையமைப்பு": {
+    "ta": "நரம்பு வலையமைப்பு",
+    "en": [
+      "neural network"
+    ],
+    "category": "online",
+    "synonyms": [],
+    "frequency": {
+      "zipf": 0.0,
+      "rank": null,
+      "common": false
+    },
+    "source": "online (Wiktionary + translate)"
+  },
+  "தெளிவின்மை": {
+    "ta": "தெளிவின்மை",
+    "en": [
+      "Ambiguity"
+    ],
+    "category": "online",
+    "synonyms": [],
+    "frequency": {
+      "zipf": 0.0,
+      "rank": null,
+      "common": false
+    },
+    "source": "online (Wiktionary + translate)"
+  }
+}

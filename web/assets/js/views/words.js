@@ -126,7 +126,7 @@ function detailMarkup(data, categories) {
         <button class="btn btn-sm btn-primary" type="button" data-word-action="translate">${icon("translate", 13)} Use in translate</button>
         <button class="btn btn-sm btn-ghost" type="button" data-word-action="copy">${icon("copy", 13)} Copy</button>
       </div>
-      ${isOnline ? `<div class="note green">${icon("info", 15)}<span>This concept had no local match, so Chillian translated “${escapeHtml(data.query)}” online with ${escapeHtml(data.engine || "Google Translate")}. The word details below come from the local index.</span></div>` : ""}
+      ${isOnline ? `<div class="note green">${icon("info", 15)}<span>This concept had no local match, so Karkkai translated “${escapeHtml(data.query)}” online with ${escapeHtml(data.engine || "Google Translate")}. The word details below come from the local index.</span></div>` : ""}
       ${!data.known && !isOnline ? `<div class="note warn">${icon("info", 15)}<span>This word is not in the local index. The closest forms and roots are shown below; check the spelling if something looks unfamiliar.</span></div>` : ""}
       ${sections || `<div class="note">${icon("info", 15)}<span>The local dictionary has a meaning for this word, but no example or related forms yet.</span></div>`}
     </div>
@@ -149,7 +149,7 @@ export function renderWords(ctx) {
       <div class="view-head-copy">
         <span class="eyebrow">Word finder</span>
         <h1>Find the word that <em>fits</em>.</h1>
-        <p>Search in Tamil or English. Chillian looks through a curated glossary, a 64k word index and Tamil morphology to find meanings, families and near neighbours.</p>
+        <p>Search in Tamil or English. Karkkai looks through a curated glossary, a 64k word index and Tamil morphology to find meanings, families and near neighbours.</p>
       </div>
       <div class="view-head-actions">
         <button class="btn btn-secondary btn-sm" type="button" id="randomWord">${icon("sparkle", 14)} Surprise me</button>
@@ -200,7 +200,7 @@ export function renderWords(ctx) {
 
     <div class="note mt-16">
       ${icon("lock", 15)}
-      <span>Dictionary lookups run on this machine. If an English concept is not in the local glossary, Chillian asks the online translator for one Tamil equivalent.</span>
+      <span>Dictionary lookups run on this machine. If an English concept is not in the local glossary, Karkkai asks the online translator for one Tamil equivalent.</span>
     </div>
   `;
 

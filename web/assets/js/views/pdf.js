@@ -26,7 +26,7 @@ function headerValue(headers, name, fallback = "") {
 }
 
 function ensurePdfExtension(name) {
-  return /\.pdf$/i.test(name || "") ? name : `${name || "chillian-document"}.pdf`;
+  return /\.pdf$/i.test(name || "") ? name : `${name || "karkkai-document"}.pdf`;
 }
 
 function dropzoneMarkup(kind) {
@@ -187,7 +187,7 @@ export function renderPdf(ctx) {
         <section class="local-card">
           <span class="eyebrow">How it works</span>
           <h3 class="mt-8">Smaller, still readable.</h3>
-          <p>Ghostscript re-encodes images and embeds fonts without touching the words. Chillian checks the result and returns the smaller file.</p>
+          <p>Ghostscript re-encodes images and embeds fonts without touching the words. Karkkai checks the result and returns the smaller file.</p>
           <div class="local-grid">
             <div class="local-item">${icon("compress", 15)}<div><strong>Four presets</strong><span>Balanced, smallest, print and sharp text.</span></div></div>
             <div class="local-item">${icon("lock", 15)}<div><strong>Stays local</strong><span>The file is never sent to an online service.</span></div></div>
@@ -199,7 +199,7 @@ export function renderPdf(ctx) {
             <blockquote style="font-size:19px">“எளிமையானது அழகானது.”</blockquote>
             <p class="quote-en">Simple is beautiful.</p>
           </div>
-          <div class="quote-foot"><span>Chillian PDF studio</span><span class="badge" style="background:rgba(255,255,255,.1);color:rgba(255,250,242,.65)">Ghostscript</span></div>
+          <div class="quote-foot"><span>Karkkai PDF studio</span><span class="badge" style="background:rgba(255,255,255,.1);color:rgba(255,250,242,.65)">Ghostscript</span></div>
         </section>
       </div>
     `;
@@ -721,7 +721,7 @@ export function renderPdf(ctx) {
       context = `<div class="inspector-card">
         <div class="inspector-head"><h3>Add text</h3><button class="icon-btn sm" type="button" data-action="cancel-context" aria-label="Cancel">${icon("x", 13)}</button></div>
         <div class="inspector-body">
-          <p class="inspector-hint">The drawn box will hold your Tamil or English text. Use a comfortable size; Chillian shrinks text if it needs to fit.</p>
+          <p class="inspector-hint">The drawn box will hold your Tamil or English text. Use a comfortable size; Karkkai shrinks text if it needs to fit.</p>
           <textarea class="inspector-textarea mt-8" id="editText" placeholder="உங்கள் உரை…" autofocus></textarea>
           <div class="inspector-grid mt-8">
             <div class="inspector-field"><label for="editFontSize">Font size</label><input class="input" id="editFontSize" type="number" min="4" max="144" step="0.5" value="13"></div>

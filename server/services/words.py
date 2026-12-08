@@ -4,6 +4,7 @@ from datetime import date
 from typing import Any
 
 from server.services.lexicon import Lexicon, get_lexicon
+from server.services.dictionary_enrichment import get_enrichment
 from server.services.translation import translation_service
 from server.utils import is_tamil_word, tamil_ratio
 
@@ -64,11 +65,20 @@ class WordService:
                 )
                 seen.add(word)
 
+        online_status = "idle"
+        if not suggestions and query:
+            cached = get_enrichment().get(query)
+            if cached:
+                online_status = "ready"
+            else:
+                get_enrichment().get_or_schedule(query)
+                online_status = "pending"
         return {
             "query": query,
             "kind": "tamil",
             "suggestions": suggestions[:limit],
             "categories": self.lexicon.categories,
+            "online_status": online_status,
         }
 
     def explore(self, query: str) -> dict[str, Any]:
@@ -84,6 +94,14 @@ class WordService:
         entries = self.lexicon.glossary_entries
         if category:
             entries = [e for e in entries if e.get("category") == category]
+        else:
+            # Bulk imports carry no example or synonyms, so without this the
+            # daily pick would be drawn almost entirely from them.
+            curated = [
+                e for e in entries if e.get("synonyms") or e.get("example")
+            ]
+            if curated:
+                entries = curated
         if not entries:
             entries = self.lexicon.glossary_entries
         if not entries:
@@ -200,7 +218,7 @@ class WordService:
             if candidate != word
         ]
 
-        return {
+        result = {
             "query": word,
             "word": word,
             "kind": "tamil",
@@ -218,6 +236,15 @@ class WordService:
             "frequency": self.lexicon.frequency_label(word),
             "source": "dictionary" if known else "loose",
         }
+        if not known:
+            cached = get_enrichment().get(word)
+            if cached:
+                result["online"] = cached
+                result["online_status"] = "ready"
+            else:
+                get_enrichment().get_or_schedule(word)
+                result["online_status"] = "pending"
+        return result
 
     def _explore_english(self, query: str) -> dict[str, Any]:
         matches = self._search_english(query, 8)

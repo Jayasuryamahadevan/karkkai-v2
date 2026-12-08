@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "Chillian curated Tamil related-word groups",
+  "source": "Karkkai curated Tamil related-word groups",
   "groups": [
     { "en": "happiness", "ta": "மகிழ்ச்சி", "words": ["மகிழ்ச்சி", "சந்தோஷம்", "இன்பம்", "ஆனந்தம்", "மகிழ்வு"] },
     { "en": "sadness", "ta": "சோகம்", "words": ["சோகம்", "துக்கம்", "வருத்தம்", "மனச்சோர்வு"] },

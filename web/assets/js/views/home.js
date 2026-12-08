@@ -8,7 +8,7 @@ const TOOLS = [
     label: "Translate",
     ta: "மொழிபெயர்",
     icon: "translate",
-    desc: "Move naturally between Tamil and English, with Google and MyMemory behind you.",
+    desc: "Move naturally between Tamil and English, with online translation and MyMemory behind you.",
     badge: "Online",
     accent: "rgba(191,90,61,0.1)",
     ink: "#9c432c",
@@ -168,7 +168,7 @@ export function renderHome(ctx) {
         <h3 class="mt-8">Clear about the internet.</h3>
         <p>Translation and generated speech need a connection. Your words, PDFs and dictionary lookups do not.</p>
         <div class="local-grid">
-          <div class="local-item">${icon("globe", 15)}<div><strong>Online</strong><span>Google Translate, MyMemory, gTTS and browser speech.</span></div></div>
+          <div class="local-item">${icon("globe", 15)}<div><strong>Online</strong><span>Online translation, MyMemory, online voice and browser speech.</span></div></div>
           <div class="local-item">${icon("lock", 15)}<div><strong>Local</strong><span>Tamil spell check, 64k word index, PDF compression and editing.</span></div></div>
           <div class="local-item">${icon("file", 15)}<div><strong>Your files</strong><span>PDF sessions live on this machine and expire automatically.</span></div></div>
           <div class="local-item">${icon("sparkle", 15)}<div><strong>Optional keys</strong><span>Sarvam or OpenAI can add uploaded-audio transcription.</span></div></div>
@@ -188,7 +188,7 @@ export function renderHome(ctx) {
     </div>
 
     <footer class="home-foot">
-      <span>Chillian · a local-first Tamil workspace</span>
+      <span>Karkkai · a local-first Tamil workspace</span>
       <span>Online where it helps. Local where it matters.</span>
     </footer>
   `;

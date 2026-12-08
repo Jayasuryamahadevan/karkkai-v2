@@ -1,16 +1,16 @@
 /*
- * Chillian runtime configuration.
+ * Karkkai runtime configuration.
  *
  * The same web/ folder runs in three places:
- *   1. Served by the Chillian FastAPI server (everything available).
+ *   1. Served by the Karkkai FastAPI server (everything available).
  *   2. Static hosting such as GitHub Pages (browser engines + proxies).
  *   3. Offline as an installed PWA (service worker cache).
  *
- * Leave apiBase empty when the page is served by the Chillian server, or set it
- * to the public HTTPS URL of a deployed Chillian server when the page is static.
+ * Leave apiBase empty when the page is served by the Karkkai server, or set it
+ * to the public HTTPS URL of a deployed Karkkai server when the page is static.
  * You can also override it for a single visit with ?api=https://example.com
  */
-window.CHILLIAN_CONFIG = Object.assign(
+window.KARKKAI_CONFIG = Object.assign(
   {
     apiBase: "",
     staticMode: "auto",
@@ -19,5 +19,5 @@ window.CHILLIAN_CONFIG = Object.assign(
     ttsProxy: "",
     version: "0.2.0",
   },
-  window.CHILLIAN_CONFIG || {}
+  window.KARKKAI_CONFIG || {}
 );

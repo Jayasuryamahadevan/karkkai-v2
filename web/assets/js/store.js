@@ -1,7 +1,7 @@
 const KEYS = {
-  prefs: "chillian.prefs.v1",
-  recents: "chillian.recents.v1",
-  extraWords: "chillian.extraWords.v1",
+  prefs: "karkkai.prefs.v1",
+  recents: "karkkai.recents.v1",
+  extraWords: "karkkai.extraWords.v1",
 };
 
 export const DEFAULT_PREFS = Object.freeze({

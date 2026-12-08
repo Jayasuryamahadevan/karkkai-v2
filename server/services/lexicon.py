@@ -6,7 +6,6 @@ import re
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterable
 
 from rapidfuzz import fuzz, process
 from wordfreq import top_n_list, zipf_frequency
@@ -292,15 +291,26 @@ def _build_lexicon() -> Lexicon:
 
     glossary = _load_json(DATA_DIR / "tamil_glossary.json")
     thesaurus = _load_json(DATA_DIR / "tamil_thesaurus.json")
-    entries = glossary.get("entries", [])
+    entries = list(glossary.get("entries", []))
     groups = thesaurus.get("groups", [])
 
-    curated: Iterable[str] = []
+    # Bulk imports (e.g. Wikipedia language links) live in their own files so
+    # the curated glossary stays hand-maintained.
+    for bulk_path in sorted(DATA_DIR.glob("bulk_*.json")):
+        bulk = _load_json(bulk_path)
+        bulk_entries = bulk.get("entries", [])
+        if bulk_entries:
+            entries.extend(bulk_entries)
+            logger.info("Loaded %s entries from %s", len(bulk_entries), bulk_path.name)
+
+    curated: list[str] = []
     for entry in entries:
-        curated = list(curated) + [entry.get("ta", "")] + entry.get("synonyms", [])
+        curated.append(entry.get("ta", ""))
+        curated.extend(entry.get("synonyms", []) or [])
     for group in groups:
-        curated = list(curated) + [group.get("ta", "")] + group.get("words", [])
-    curated = list(curated) + list(COMMON_PARTICLES)
+        curated.append(group.get("ta", ""))
+        curated.extend(group.get("words", []) or [])
+    curated.extend(COMMON_PARTICLES)
 
     for word in curated:
         word = (word or "").strip()

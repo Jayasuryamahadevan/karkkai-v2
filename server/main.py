@@ -42,12 +42,14 @@ from server.services.stt import STTError, STTService, STTUnavailable, stt_servic
 from server.services.translation import TranslationError, translation_service
 from server.services.tts import TTSError, tts_service
 from server.services.words import word_service
+from server.services.dictionary_enrichment import get_enrichment
+from server.services.sentences import check as sentence_check
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
 )
-logger = logging.getLogger("chillian")
+logger = logging.getLogger("karkkai")
 
 MAX_PDF_BYTES = MAX_PDF_MB * 1024 * 1024
 MAX_AUDIO_BYTES = MAX_AUDIO_MB * 1024 * 1024
@@ -79,7 +81,7 @@ async def add_headers(request: Request, call_next):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("Referrer-Policy", "no-referrer")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
-    response.headers.setdefault("X-Chillian-Ms", str(int((time.perf_counter() - started) * 1000)))
+    response.headers.setdefault("X-Karkkai-Ms", str(int((time.perf_counter() - started) * 1000)))
     return response
 
 
@@ -271,6 +273,33 @@ async def word_explore(q: str = "") -> dict[str, Any]:
     except Exception as exc:
         logger.exception("Word lookup failed")
         raise HTTPException(status_code=500, detail="Could not look up that word.") from exc
+
+
+
+@app.get("/api/words/enrich")
+async def word_enrich(q: str = "") -> dict[str, Any]:
+    query = q.strip()
+    if not query:
+        return {"status": "idle", "entry": None}
+    try:
+        entry = await run_in_threadpool(get_enrichment().fetch_sync, query, 6.0)
+        if entry is None:
+            get_enrichment().get_or_schedule(query)
+        return {"status": "ready" if entry else "pending", "entry": entry}
+    except Exception as exc:
+        logger.exception("Online dictionary enrichment failed")
+        raise HTTPException(status_code=500, detail="Could not enrich word.")
+
+
+@app.post("/api/sentences/check")
+async def sentence_check_endpoint(payload: dict) -> dict[str, Any]:
+    text = (payload or {}).get("text", "")
+    extra = (payload or {}).get("extra_words", [])
+    try:
+        return await run_in_threadpool(sentence_check, text, extra)
+    except Exception as exc:
+        logger.exception("Sentence check failed")
+        raise HTTPException(status_code=500, detail="Could not check sentence.") from exc
 
 
 @app.get("/api/words/random")

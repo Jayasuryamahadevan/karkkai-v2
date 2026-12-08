@@ -19,7 +19,7 @@ load_dotenv(ROOT / ".env")
 for folder in (DATA_DIR, CACHE_DIR, PDF_DIR, UPLOAD_DIR, TTS_CACHE_DIR):
     folder.mkdir(parents=True, exist_ok=True)
 
-APP_NAME = "Chillian"
+APP_NAME = "Karkkai"
 APP_VERSION = "0.1.0"
 
 HOST = os.getenv("HOST", "127.0.0.1")

@@ -140,7 +140,7 @@ export function renderVoice(ctx) {
               <button class="btn btn-sm btn-primary" type="button" id="transcribeFile" disabled>${icon("sparkle", 14)} Transcribe</button>
               <select class="select select-sm" id="sttProvider" style="max-width:160px" hidden></select>
             </div>
-            <div id="uploadNote" class="note mt-12">${icon("info", 15)}<span>Live speech above works without a key. Uploaded audio is sent only to your chosen provider and is not kept by Chillian.</span></div>
+            <div id="uploadNote" class="note mt-12">${icon("info", 15)}<span>Live speech above works without a key. Uploaded audio is sent only to your chosen provider and is not kept by Karkkai.</span></div>
           </section>
         </div>
       </div>
@@ -173,7 +173,7 @@ export function renderVoice(ctx) {
               </div>
               <div class="field">
                 <label>Voice engine</label>
-                <div class="input" style="display:flex;align-items:center;height:34px;font-size:11px" id="ttsProviderLabel">Google voice</div>
+                <div class="input" style="display:flex;align-items:center;height:34px;font-size:11px" id="ttsProviderLabel">Online voice</div>
               </div>
             </div>
             <div class="switch-row">
@@ -203,11 +203,11 @@ export function renderVoice(ctx) {
                   <div class="audio-times"><span id="ttsCurrent">0:00</span><span id="ttsDuration">0:00</span></div>
                 </div>
                 <div class="audio-actions">
-                  <a class="icon-btn" id="downloadTts" download="chillian-voice.mp3" aria-label="Download audio" title="Download">${icon("download", 15)}</a>
+                  <a class="icon-btn" id="downloadTts" download="karkkai-voice.mp3" aria-label="Download audio" title="Download">${icon("download", 15)}</a>
                 </div>
               </div>
             </div>
-            <div class="note mt-12">${icon("info", 15)}<span>Generated speech uses Google gTTS by default. Tamil is spoken with a natural Indian-English voice model; longer text can take a few seconds.</span></div>
+            <div class="note mt-12">${icon("info", 15)}<span>Generated speech uses the online voice by default. Tamil is spoken with a natural Indian-English voice model; longer text can take a few seconds.</span></div>
           </section>
         </div>
       </div>
@@ -604,9 +604,9 @@ export function renderVoice(ctx) {
         ttsAudio.currentTime = 0;
       });
       downloadTts.href = ttsUrl;
-      downloadTts.download = `chillian-voice-${Date.now()}.mp3`;
+      downloadTts.download = `karkkai-voice-${Date.now()}.mp3`;
       paintAudio();
-      audioBadge.innerHTML = `${escapeHtml(speech.provider === "sarvam" ? "Sarvam" : "Google")} voice`;
+      audioBadge.innerHTML = `${escapeHtml(speech.provider === "sarvam" ? "Sarvam" : "Online")} voice`;
       ttsAudio.play().catch(() => {});
       if (rememberSlow.checked) {
         ctx.prefs.ttsSlow = ttsSlow.checked;
@@ -645,8 +645,8 @@ export function renderVoice(ctx) {
     let provider = ctx.prefs.ttsEngine;
     if (provider === "auto") provider = preferred;
     if (provider === "sarvam" && !available.sarvam) provider = "google";
-    ttsProviderLabel.textContent = provider === "sarvam" ? "Sarvam voice" : "Google voice";
-    ttsProviderLabel.title = provider === "sarvam" ? "Sarvam AI" : "Google gTTS";
+    ttsProviderLabel.textContent = provider === "sarvam" ? "Sarvam voice" : "Online voice";
+    ttsProviderLabel.title = provider === "sarvam" ? "Sarvam AI" : "Online voice";
   }
 
   updateTtsCount();

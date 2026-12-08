@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
+import re
+import threading
 import time
 from typing import Any
 
@@ -49,6 +52,10 @@ class TranslationService:
             }
         )
         self.cache = TTLCache(ttl_seconds=6 * 3600, max_items=512)
+        self._rpc_lock = threading.Lock()
+        self._rpc_sid: str | None = None
+        self._rpc_bl: str | None = None
+        self._rpc_tokens_at = 0.0
 
     # ----------------------------------------------------------------- public
     def translate(
@@ -171,12 +178,31 @@ class TranslationService:
     def _google(
         self, text: str, source: str, target: str
     ) -> tuple[str, str | None]:
-        """Translate with Google's own public web endpoint.
+        """Translate exactly the way translate.google.com does.
 
-        This is the same endpoint Google's web widgets use: no account, API key
-        or third-party proxy is involved. It accepts POST, so Tamil text up to
-        the app limit fits in a single request and newlines are preserved.
+        The web app calls the ``MkEWBc`` batchexecute RPC. Using that same RPC
+        (with a session token scraped from the page) gives the same model and
+        the same output as the browser. The Chrome-extension endpoint and the
+        legacy translate_a/single endpoint are kept as fallbacks.
         """
+        last_error: Exception | None = None
+        try:
+            translated, detected = self._google_webapp(text, source, target)
+            if translated.strip():
+                return translated, detected
+        except Exception as exc:
+            last_error = exc
+            logger.info("Google webapp endpoint failed: %s", exc)
+
+        try:
+            translated, detected = self._google_clients5(text, source, target)
+            if translated.strip():
+                return translated, detected
+            last_error = TranslationError("Google returned no text")
+        except Exception as exc:
+            last_error = exc
+            logger.info("Google clients5 endpoint failed: %s", exc)
+
         params = {
             "client": "at",
             "sl": source,
@@ -184,7 +210,6 @@ class TranslationService:
             "hl": "en",
             "dt": "t",
         }
-        last_error: Exception | None = None
         for attempt in range(2):
             try:
                 response = self.session.post(
@@ -213,15 +238,153 @@ class TranslationService:
                 if attempt == 0:
                     time.sleep(0.2)
 
-        # A second Google endpoint is useful when the main one is rate-limited.
-        translated = self._google_clients5(text, source, target)
-        if translated.strip():
-            return translated, None
         raise TranslationError(f"Google Translate failed: {last_error}")
 
-    def _google_clients5(self, text: str, source: str, target: str) -> str:
+    def _google_webapp(
+        self, text: str, source: str, target: str
+    ) -> tuple[str, str | None]:
+        for attempt in range(2):
+            sid, bl = self._rpc_tokens(force=attempt > 0)
+            try:
+                return self._mkewbc_call(text, source, target, sid, bl)
+            except Exception:
+                if attempt == 0:
+                    continue
+                raise
+        raise TranslationError("Google webapp request failed")
+
+    def _rpc_tokens(self, force: bool = False) -> tuple[str, str]:
+        now = time.time()
+        with self._rpc_lock:
+            if (
+                not force
+                and self._rpc_sid
+                and self._rpc_bl
+                and now - self._rpc_tokens_at < 20 * 60
+            ):
+                return self._rpc_sid, self._rpc_bl
+
+            response = self.session.get(
+                "https://translate.google.com/?sl=auto&tl=ta&op=translate",
+                timeout=TRANSLATE_TIMEOUT,
+            )
+            if response.status_code != 200:
+                raise TranslationError(f"Google page HTTP {response.status_code}")
+            html = response.text
+            sid = re.search(r'"FdrFJe":"(-?\d+)"', html)
+            bl = re.search(r'"cfb2h":"([^"]+)"', html)
+            if not sid or not bl:
+                raise TranslationError("Could not read Google session tokens")
+
+            self._rpc_sid = sid.group(1)
+            self._rpc_bl = bl.group(1)
+            self._rpc_tokens_at = now
+            return self._rpc_sid, self._rpc_bl
+
+    def _mkewbc_call(
+        self, text: str, source: str, target: str, sid: str, bl: str
+    ) -> tuple[str, str | None]:
+        payload = json.dumps(
+            [[text, source, target, 1, None, 2], []], ensure_ascii=False
+        )
+        freq = json.dumps(
+            [[["MkEWBc", payload, None, "generic"]]], ensure_ascii=False
+        )
+        response = self.session.post(
+            (
+                "https://translate.google.com/_/TranslateWebserverUi/data/"
+                "batchexecute"
+            ),
+            params={
+                "rpcids": "MkEWBc",
+                "source-path": "/",
+                "f.sid": sid,
+                "bl": bl,
+                "hl": "en",
+                "soc": "1",
+            },
+            data={"f.req": freq},
+            headers={
+                "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+                "X-Same-Domain": "1",
+            },
+            timeout=TRANSLATE_TIMEOUT,
+        )
+        if response.status_code != 200:
+            raise TranslationError(f"Google RPC HTTP {response.status_code}")
+
+        start = response.text.find('[["wrb.fr"')
+        if start < 0:
+            raise TranslationError("Google RPC returned an unexpected response")
+        outer, _ = json.JSONDecoder().raw_decode(response.text[start:])
+
+        inner_payload: str | None = None
+        for item in outer:
+            if (
+                isinstance(item, list)
+                and len(item) >= 3
+                and item[1] == "MkEWBc"
+                and isinstance(item[2], str)
+            ):
+                inner_payload = item[2]
+                break
+        if inner_payload is None:
+            raise TranslationError("Google RPC returned no translation")
+
+        data = json.loads(inner_payload)
+        detected = None
+        if (
+            isinstance(data, list)
+            and data
+            and isinstance(data[0], list)
+            and len(data[0]) > 2
+            and isinstance(data[0][2], str)
+        ):
+            detected = data[0][2]
+
+        groups = []
+        if isinstance(data, list) and len(data) > 1 and isinstance(data[1], list):
+            groups = data[1][0] if data[1] else []
+
+        translated = ""
+        for group in groups:
+            if not (
+                isinstance(group, list)
+                and len(group) > 5
+                and isinstance(group[5], list)
+            ):
+                continue
+            for segment in group[5]:
+                if not (
+                    isinstance(segment, list)
+                    and segment
+                    and isinstance(segment[0], str)
+                ):
+                    continue
+                part = segment[0]
+                if (
+                    translated
+                    and part
+                    and not part[0].isspace()
+                    and not translated[-1].isspace()
+                ):
+                    translated += " "
+                translated += part
+
+        if not translated.strip():
+            raise TranslationError("Google RPC returned no text")
+        return translated, detected
+
+    def _google_clients5(
+        self, text: str, source: str, target: str
+    ) -> tuple[str, str | None]:
+        if len(text) <= 4500:
+            chunks = [text]
+        else:
+            chunks = group_chunks(split_sentences(text), 4500) or [text[:4500]]
         parts: list[str] = []
-        for chunk in group_chunks(split_sentences(text), 1400) or [text[:1400]]:
+        detected: str | None = None
+        for chunk in chunks:
             response = self.session.get(
                 "https://clients5.google.com/translate_a/t",
                 params={
@@ -234,27 +397,46 @@ class TranslationService:
             )
             if response.status_code != 200:
                 raise TranslationError(f"Google HTTP {response.status_code}")
-            parts.append(self._flatten_google_json(response.json()))
-        return " ".join(part for part in parts if part)
+            translated, lang = self._parse_clients5(response.json())
+            if translated.strip():
+                parts.append(translated)
+            if lang and not detected:
+                detected = lang
+        return " ".join(parts), detected
 
-    def _flatten_google_json(self, data: Any) -> str:
+    def _parse_clients5(self, data: Any) -> tuple[str, str | None]:
+        """Parse the dict-chrome-ex payload.
+
+        With sl=auto Google answers ``[[translation, "en"]]`` instead of the
+        plain ``[translation]`` it sends for a fixed source language, so the
+        language code must never be joined into the translated text.
+        """
         if isinstance(data, str):
-            return data
-        if isinstance(data, list):
-            if data and isinstance(data[0], str):
-                return "".join(str(x) for x in data if isinstance(x, str))
-            chunks = []
-            for item in data:
-                value = self._flatten_google_json(item)
-                if value:
-                    chunks.append(value)
-            return "".join(chunks)
+            return data, None
         if isinstance(data, dict):
             for key in ("translatedText", "translation", "text"):
                 value = data.get(key)
                 if isinstance(value, str):
-                    return value
-        return ""
+                    return value, None
+            return "", None
+        if not isinstance(data, list):
+            return "", None
+
+        texts: list[str] = []
+        detected: str | None = None
+        for item in data:
+            if isinstance(item, str):
+                texts.append(item)
+            elif isinstance(item, list) and item:
+                if isinstance(item[0], str):
+                    texts.append(item[0])
+                if (
+                    len(item) > 1
+                    and isinstance(item[1], str)
+                    and re.fullmatch(r"[a-z]{2,3}(?:-[A-Za-z]{2,8})?", item[1])
+                ):
+                    detected = item[1]
+        return "".join(texts), detected
 
     def _mymemory(self, text: str, source: str, target: str) -> str:
         if source == "auto":

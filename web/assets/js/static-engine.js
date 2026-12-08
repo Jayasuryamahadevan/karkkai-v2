@@ -1,5 +1,5 @@
 /*
- * Chillian static engine.
+ * Karkkai static engine.
  *
  * This module powers the app when it is hosted as plain files (GitHub Pages,
  * an installed PWA, or file://). It uses:
@@ -8,7 +8,7 @@
  *     Tanglish -> Tamil typing.
  *   - Bundled Tamil data for dictionary translation, word finding and spelling.
  *
- * Nothing here talks to another Chillian folder or another app.
+ * Nothing here talks to another Karkkai folder or another app.
  */
 
 import { CONFIG } from "./config.js";
@@ -403,7 +403,7 @@ export async function staticTranslate(text, source = "auto", target = "ta", engi
         source_lang: result.detected || detected,
         target_lang: target,
         engine: "google-proxy",
-        engine_label: "Google Translate proxy",
+        engine_label: "Online translation proxy",
         latency_ms: Math.round(performance.now() - started),
         cached: false,
         warnings,
@@ -411,7 +411,7 @@ export async function staticTranslate(text, source = "auto", target = "ta", engi
       cacheSet(cacheKey, payload);
       return payload;
     } catch (error) {
-      warnings.push("Google’s proxy was unreachable; used the offline dictionary instead.");
+      warnings.push("The online proxy was unreachable; used the offline dictionary instead.");
     }
   }
 
@@ -963,7 +963,7 @@ export function staticHealth() {
   const online = typeof navigator === "undefined" ? true : navigator.onLine;
   return {
     ok: true,
-    app: "Chillian",
+    app: "Karkkai",
     version: CONFIG.version,
     mode: "static",
     online: {
@@ -976,17 +976,17 @@ export function staticHealth() {
     stt: {
       server_available: [], browser: true,
       labels: { sarvam: "Sarvam Saarika", openai: "OpenAI Whisper" },
-      hint: "Live speech uses the browser. Uploaded audio needs the Chillian server.",
+      hint: "Live speech uses the browser. Uploaded audio needs the Karkkai server.",
     },
     tts: {
       available: { browser: true, google: online },
       preferred: "browser",
-      labels: { browser: "Device voice", google: "Google proxy" },
+      labels: { browser: "Device voice", google: "Online proxy" },
     },
     translation: {
       available: { google: online, local: true },
       preferred: "auto",
-      labels: { "google-proxy": "Google Translate proxy", local: "Offline dictionary" },
+      labels: { "google-proxy": "Online translation proxy", local: "Offline dictionary" },
     },
     typing: {
       available: online,
@@ -1005,14 +1005,14 @@ export function staticLanguages() {
 }
 
 function unsupported(feature) {
-  const error = new Error(`${feature} needs the Chillian server. Open the local server or set apiBase in config.js.`);
+  const error = new Error(`${feature} needs the Karkkai server. Open the local server or set apiBase in config.js.`);
   error.status = 501;
   error.code = "static_unsupported";
   throw error;
 }
 
 export async function staticJson(path, options = {}) {
-  const url = new URL(path, "https://chillian.local");
+  const url = new URL(path, "https://karkkai.local");
   const p = url.pathname.replace(/\/+$/, "") || "/";
   const params = url.searchParams;
   const method = (options.method || "GET").toUpperCase();
@@ -1046,7 +1046,7 @@ export async function staticJson(path, options = {}) {
 }
 
 export async function staticBlob(path, data) {
-  const p = new URL(path, "https://chillian.local").pathname;
+  const p = new URL(path, "https://karkkai.local").pathname;
   if (p === "/api/tts") {
     const payload = data && typeof data === "string" ? JSON.parse(data) : (data || {});
     if (!CONFIG.ttsProxy) {
